@@ -59,6 +59,8 @@ services:
       - ..../docs/paperless/data:/usr/src/paperless/data
       - ..../docs/paperless/media:/usr/src/paperless/media
       - ..../docs/paperless/export:/usr/src/paperless/export
+      - ..../docs/paperless/scripts:/custom-cont-init.d:ro
+      - ..../docs/paperless/plugins:/usr/src/paperless/plugins:ro
       - ..../docs/_inbox:/usr/src/paperless/consume
     env_file: docker-compose.env
     environment:
@@ -71,12 +73,15 @@ services:
   gotenberg:
     image: docker.io/gotenberg/gotenberg:8.34
     restart: unless-stopped
+    shm_size: '1gb'
     # The gotenberg chromium route is used to convert .eml files. We do not
     # want to allow external content like tracking pixels or even javascript.
     command:
       - "gotenberg"
       - "--chromium-disable-javascript=true"
       - "--chromium-allow-list=file:///tmp/.*"
+      - "--chromium-start-timeout=60s"
+      - "--api-timeout=120s"
   tika:
     image: docker.io/apache/tika:3.3.1.0
     restart: unless-stopped
